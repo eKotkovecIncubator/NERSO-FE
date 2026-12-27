@@ -1,36 +1,76 @@
 # Frontend
 
-Приложение на Next.js, React и TypeScript. Используется App Router и структура FSD.
+Клиентское приложение социальной сети на Next.js, React и TypeScript. App Router, CSS Modules, Storybook, задел под Feature-Sliced Design (FSD).
 
-## Запуск
+Актуально на: 2026-12-27
+
+## Статус проекта
+
+- Каркас и UI kit: маршруты `/`, `/sign-in`, `/sign-up`, `/profile` существуют, но страницы входа, регистрации и профиля пока заглушки.
+- `src/shared/ui` — переиспользуемые компоненты со Storybook stories.
+- backend/API, авторизация, домен и прикладные сценарии ещё не подключены.
+- `src/entities`, `src/features`, `src/widgets`, `src/views` зарезервированы, пусты.
+
+Подробности: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), правила разработки — [`CONTRIBUTING.md`](CONTRIBUTING.md), CI/CD — [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), правила коммитов/PR — [`docs/RULES.md`](docs/RULES.md).
+
+## Требования
+
+- Node.js 24
+- pnpm 12.29.0
+
+## Локальный запуск
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Откройте [http://localhost:3000](http://localhost:3000).
+Приложение доступно по адресу <http://localhost:3000>.
 
-## Проверки
+Storybook:
 
 ```bash
-pnpm lint          # TypeScript и JavaScript
-pnpm lint:css      # CSS и SCSS
-pnpm format:check  # форматирование
-pnpm build         # production-сборка
+pnpm storybook
 ```
 
-## Структура `src`
+<http://localhost:6006>.
 
-- **`app`** — Next.js App Router: маршруты, layout, провайдеры и настройка приложения. Файлы `page.tsx` должны связывать маршрут с экраном.
-- **`views`** — экраны страниц: собирают интерфейс маршрута из виджетов, фич и сущностей. Сюда добавлять `SignIn`, `Profile` и другие экранные композиции.
-- **`widgets`** — крупные самостоятельные блоки интерфейса, например шапку, боковую панель или ленту публикаций.
-- **`features`** — действия пользователя и связанные с ними сценарии: вход, регистрация, подписка, редактирование профиля.
-- **`entities`** — бизнес-сущности и их отображение: пользователь, публикация, комментарий.
-- **`shared`** — общий код без привязки к конкретному сценарию или сущности: UI-компоненты, утилиты, типы, настройки API и константы.
+## Проверки и сборка
 
-Внутри слоя группируйте код по слайсам — например, `features/sign-in` или `entities/post`. В слайсе размещайте нужные части: `ui` (интерфейс), `model` (состояние и логика), `api` (запросы), `lib` (вспомогательные функции). Не создавайте пустые части без необходимости.
+```bash
+pnpm check          # ESLint, Stylelint, Prettier и TypeScript
+pnpm build          # production-сборка Next.js
+pnpm start          # запуск production-сборки
+pnpm build-storybook
+```
 
-Зависимости направляйте сверху вниз: `app` → `views` → `widgets` → `features` → `entities` → `shared`. Слайсы одного слоя не должны импортировать внутренние файлы друг друга; используйте публичный `index.ts` слайса.
+Автоисправления:
 
-`src/views` используется вместо FSD-слоя `pages`: папка `src/pages` зарезервирована Next.js для Pages Router, а проект использует App Router.
+```bash
+pnpm lint:fix
+pnpm lint:css:fix
+pnpm format
+```
+
+## Структура
+
+```text
+src/
+├── app/       # маршруты App Router, root layout, providers и store
+├── shared/    # UI kit, SVG-иконки, design tokens и общие стили
+├── views/     # зарезервированный FSD-слой экранов; пока пуст
+├── widgets/   # зарезервированный FSD-слой крупных блоков; пока пуст
+├── features/  # зарезервированный FSD-слой пользовательских сценариев; пока пуст
+└── entities/  # зарезервированный FSD-слой бизнес-сущностей; пока пуст
+```
+
+Новые маршруты добавляются в `src/app`. Экранную композицию — в `views`, крупные самостоятельные блоки — в `widgets`, пользовательские действия — в `features`, доменные модели — в `entities`, действительно общие элементы — в `shared`.
+
+Зависимости между FSD-слоями направлены сверху вниз: `app → views → widgets → features → entities → shared`. Не создавайте пустые `ui/model/api/lib` внутри среза заранее — добавляйте только нужные части.
+
+## Важные ограничения
+
+- Server Components по умолчанию; `'use client'` только для интерактивного или browser-only кода.
+- Секреты нельзя помещать в клиентский код или переменные `NEXT_PUBLIC_*`.
+- Локальные стили через CSS Modules; глобальные стили и design tokens в `src/app/global.css` и `src/shared/styles`.
+- `@/*` — alias для `src/*`.
