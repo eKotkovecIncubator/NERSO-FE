@@ -131,14 +131,14 @@
 .item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     min-height: 36px;
     padding: 0 12px;
     color: var(--color-light-100);
     font-family: inherit;
-    font-size: var(--font-size-regular-text-16);
-    font-weight: var(--font-weight-regular-text-16);
-    line-height: var(--line-height-regular-text-16);
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
     cursor: pointer;
     outline: none;
 }
